@@ -1,0 +1,33 @@
+name: QNC Mart Test
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+
+    steps:
+      - name: Test Mart Connection
+        run: |
+          curl --connect-timeout 20 --max-time 45 \
+            -sS \
+            -o /tmp/mart.html \
+            -w "HTTP status: %{http_code}\n" \
+            "https://qnm.pabal.net/page/qnm.pabal.net/337491_202612181359.html"
+
+          python3 - <<'PY'
+          import re
+
+          with open("/tmp/mart.html", "rb") as f:
+              html = f.read()
+
+          print("HTML size:", len(html))
+          print("Time sale found:", b"timesale.png" in html)
+          print("Time sale count:", len(re.findall(
+              rb"/time_sale/\d+timesale\.png", html
+          )))
+          PY
